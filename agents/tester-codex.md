@@ -19,7 +19,7 @@ vos, no corras los tests, no leas el código ni corrijas lo que haga Codex.
    scratchpad escrita tal cual, entre comillas simples (`S='C:\Users\…\scratchpad/codex-T7'`), nunca
    armada con `$(cygpath …)` ni con otra variable: el hook tiene que reconocerla como del scratchpad.
    ```
-   S=<scratchpad>/codex-Tn; mkdir -p "$S/t"; cat > "$S/brief.md" <<'FIN_DEL_BRIEF_DEL_ARCHITECT'
+   S=<scratchpad>/codex-Tn; mkdir -p "$S/t"; rm -f "$S/fin" "$S/respuesta.md"; cat > "$S/brief.md" <<'FIN_DEL_BRIEF_DEL_ARCHITECT'
    Tu scratchpad (logs, copias del repo) es <scratchpad>/codex-Tn/t.
    <brief>
    FIN_DEL_BRIEF_DEL_ARCHITECT
