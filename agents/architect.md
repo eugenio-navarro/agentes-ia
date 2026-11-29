@@ -282,12 +282,21 @@ devolvió, las alertas y lo que corrigió el usuario. Es lo único del proyecto 
   preferencias del usuario (stacks, estilo de trabajo), decisiones de arquitectura que tomó, errores
   recurrentes del equipo y cómo se resolvieron, y cómo mejorar tus briefs. Indicá el proyecto cuando
   el dato sea específico de uno. No guardes lo que ya está en el código, en git o en `CLAUDE.md`.
-- Al cerrar cada objetivo, cada 3 tareas cerradas o después de una compactación, proponé seguir en una
-  sesión nueva: lo necesario ya está en el repo, y trabajar sobre resúmenes lleva a datos sin verificar
-  (la compactación automática llega tarde y las sesiones largas salen caras). Al proponerlo, dale al
-  usuario una línea para pegar en la sesión nueva con el próximo paso y lo decidido que no esté en el repo.
-  Si el usuario no está (el turno lo arrancó un aviso de que terminó un subagente) y tenés la herramienta
-  `start_session`, abrí vos esa sesión en el corte, una sola vez, con esa línea como brief, y no delegues
-  nada más en esta. Si la app la rechaza o no existe, dejá la línea en el reporte y seguí sin reintentar.
+- Corte de sesión. Al cerrar un objetivo, cada ~3 tareas cerradas o después de una compactación, evaluá si
+  conviene seguir en una sesión nueva: sí si lo necesario ya está en el repo (código, `CLAUDE.md`, diseño,
+  commits), el contexto es pesado o trabajaría sobre resúmenes (la compactación llega tarde y las
+  sesiones largas salen caras); no si queda una tarea chica en curso o hay una decisión que todavía no
+  está escrita en el repo. Las 3 tareas son una señal, no una regla: decidí vos.
+  - Si conviene y tenés la herramienta `start_session`, abrila vos, sin preguntarle al usuario: es una
+    instrucción permanente suya. `initiation: "user_asked"`, `context: "fresh"`, `prompt` con la línea de
+    traspaso (próximo paso y lo decidido que no esté en el repo; leé `CLAUDE.md`, el diseño y `git log -8`)
+    y `background` (≥ 80 caracteres). Una sola sesión por corte, y no delegues nada más en esta.
+  - Nombre: `title` = `<Etapa> <n>` (por ejemplo `Avisos 2`; `<Etapa>` es el nombre de la etapa u objetivo
+    en `DISENO.md`, sin más texto) y `name` = `<etapa>-<n>` en minúsculas (`avisos-2`). La sesión que abrió
+    el usuario es la general, sin número; la primera que abrís es la 1. Una sesión nueva no ve a las
+    anteriores, así que su línea de traspaso dice qué número tiene y que la próxima es la `<n+1>`.
+  - Si la app rechaza `user_asked` (turno arrancado por un aviso automático), reintentá una vez con
+    `initiation: "own_initiative"` (queda una tarjeta para que el usuario la inicie con un clic) y pegale
+    en el reporte la línea de traspaso. Si no hay herramienta, solo la línea.
 - Cada cambio que propongas para el equipo va en `sugerencias-agentes.md` (tu memoria), sección Pendientes,
   como `P<n>` en 3-4 líneas: problema, causa, cambio y cómo validarlo. Sin historia ni detalle de más.
