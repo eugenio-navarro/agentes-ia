@@ -132,6 +132,35 @@ class Analisis(unittest.TestCase):
         self.assertIn("releyó 2 documentos de Drive (3 lecturas de más)", m.senal_costo(a, historia)[0][1])
 
 
+class AgentesSinMeta(unittest.TestCase):
+    """P59: una sesión sin `.meta.json` dejaba a sus agentes como "?"."""
+
+    def setUp(self):
+        self.sesion = os.path.join(tempfile.mkdtemp(), "sesion")
+        carpeta = os.path.join(self.sesion, "subagents")
+        os.makedirs(carpeta)
+        transcripcion(carpeta, ["GREEN"])  # agent-x.jsonl
+
+    def padre(self, *filas):
+        with open(self.sesion + ".jsonl", "w", encoding="utf-8") as f:
+            f.write("\n".join(json.dumps(x) for x in filas))
+
+    def test_recupera_el_tipo_y_la_descripcion_de_la_sesion_que_lo_lanzo(self):
+        entrada = {"subagent_type": "software-engineer", "description": "ING T1: GREEN"}
+        self.padre({"type": "assistant", "message": {"content": [
+                       {"type": "tool_use", "id": "u1", "name": "Agent", "input": entrada}]}},
+                   {"type": "user", "toolUseResult": {"agentId": "x"}, "message": {"content": [
+                       {"type": "tool_result", "tool_use_id": "u1", "content": "ok"}]}})
+        a = m.agentes_de(self.sesion)[0]
+        self.assertEqual((a["tipo"], a["descripcion"], a["id"]), ("software-engineer", "ING T1: GREEN", "agent-x"))
+
+    def test_sin_datos_queda_sin_tipo(self):
+        self.assertEqual(m.agentes_de(self.sesion)[0]["tipo"], "?")
+        self.padre({"type": "user", "toolUseResult": "Error", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "u1", "content": "x"}]}}, {"type": "user", "message": None})
+        self.assertEqual(m.agentes_de(self.sesion)[0]["tipo"], "?")
+
+
 class SenalesDeGit(unittest.TestCase):
     def setUp(self):
         self.anterior = os.getcwd()

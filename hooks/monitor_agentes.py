@@ -178,11 +178,34 @@ def sesion_actual(proyecto):
     return max(sesiones, key=lambda f: os.path.getmtime(os.path.join(proyecto, f)))[:-6]
 
 
+def lanzados_por(sesion_jsonl):
+    """Tipo y descripción de cada subagente según la sesión que lo lanzó, por id de agente."""
+    usos, lanzados = {}, {}
+    try:
+        filas = leer_jsonl(sesion_jsonl)
+    except OSError:
+        return {}
+    for fila in filas:
+        content = (fila.get("message") or {}).get("content")
+        resultado = fila.get("toolUseResult")
+        for b in content if isinstance(content, list) else []:
+            if not isinstance(b, dict):
+                continue
+            if b.get("type") == "tool_use" and b.get("name") in ("Agent", "Task"):
+                usos[b.get("id")] = b.get("input") or {}
+            elif b.get("type") == "tool_result" and b.get("tool_use_id") in usos \
+                    and isinstance(resultado, dict) and resultado.get("agentId"):
+                entrada = usos[b["tool_use_id"]]
+                lanzados[f"agent-{resultado['agentId']}"] = {
+                    "agentType": entrada.get("subagent_type"), "description": entrada.get("description")}
+    return lanzados
+
+
 def agentes_de(sesion_dir):
     carpeta = os.path.join(sesion_dir, "subagents")
     if not os.path.isdir(carpeta):
         return []
-    agentes = []
+    agentes, lanzados = [], None
     for f in sorted(os.listdir(carpeta)):
         if not f.endswith(".jsonl"):
             continue
@@ -192,6 +215,9 @@ def agentes_de(sesion_dir):
                 meta = json.load(m)
         except (OSError, json.JSONDecodeError):
             pass
+        if not meta.get("agentType"):  # sin .meta.json: lo dice la sesión que lo lanzó
+            lanzados = lanzados_por(sesion_dir + ".jsonl") if lanzados is None else lanzados
+            meta.update(lanzados.get(f[:-6], {}))
         meta.setdefault("id", f[:-6])
         agentes.append(analizar_agente(os.path.join(carpeta, f), meta))
     return agentes

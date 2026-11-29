@@ -254,6 +254,23 @@ class TesterGuard(unittest.TestCase):
                    "{ if (Test-Path $t) { Remove-Item -Recurse -Force $t } }"):
             self.assertEqual(self.ps(ps), 0, ps)
 
+    def test_join_path_en_linea_y_variables_de_entorno_de_powershell(self):
+        """Comandos de TEST T7 y T12 que el hook bloqueaba sin motivo (P57)."""
+        s = os.path.join(tempfile.gettempdir(), "claude", "abc", "scratchpad")
+        for ps in (f"$S = '{s}'\nSet-Content -Path (Join-Path $S 'cookie.txt') -Value $v -NoNewline",
+                   f"$d = '{s}'; foreach ($f in $files) {{ Copy-Item -Path (Join-Path 'src' $f) "
+                   "-Destination (Join-Path $d $f) -Force }; "
+                   "New-Item -ItemType Directory -Path (Join-Path (Join-Path $d 'a') 'b') | Out-Null",
+                   "Remove-Item Env:FIREBASE_CLAVE -ErrorAction SilentlyContinue",
+                   "Remove-Item Env:\\FIREBASE_CLAVE; Remove-Item Variable:x"):
+            self.assertEqual(self.ps(ps), 0, ps)
+        for ps in ("Remove-Item src/main/x.kt", "Remove-Item (Join-Path 'src' 'main')",
+                   "Set-Content -Path (Join-Path $desconocida 'a.kt') -Value x",
+                   f"Remove-Item (Join-Path '{s}' '..\\..\\..\\..\\repo\\src')",
+                   "Remove-Item Env:A,src/main/x.kt", "Remove-Item HKCU:\\Software\\X"):
+            self.assertEqual(self.ps(ps), 2, ps)
+        self.assertEqual(self.bash("rm Env:A"), 2)
+
     def test_el_control_no_esconde_produccion(self):
         for cmd in ("if true; then rm src/main.py; fi", "for f in a; do rm src/main.py; done",
                     "f() { rm src/main.py; }", "(rm src/main.py)", "for f in src/a.kt; do rm $f; done",

@@ -71,6 +71,9 @@ const SHELL_WRITERS = new Set([
 
 const SHELL_COPIERS = new Set(["cp", "copy", "copy-item", "cpi"])
 const PS_PATH_PARAMS = new Set(["-path", "-literalpath", "-filepath", "-destination"])
+// variables de entorno y de la sesion (`Remove-Item Env:X`), no archivos. El registro (HKCU:) sigue bloqueado.
+const PS_VARIABLE_DRIVE = /^(?:env|variable):[\\/]?\w+$/i
+const JOIN_PATH_INLINE = /\(\s*Join-Path\s+([^()]+?)\s*\)/gi
 
 function block(message) {
   throw new Error(message)
@@ -192,8 +195,20 @@ function denyTester(target) {
   )
 }
 
+// reemplaza `(Join-Path a b)` por la ruta que arma, de adentro hacia afuera, para revisar esa ruta
+function resolveJoinPath(segment) {
+  for (;;) {
+    const resolved = segment.replace(JOIN_PATH_INLINE, (_, parts) => {
+      const names = tokenize(parts).filter((t) => !["-path", "-childpath"].includes(t.toLowerCase()))
+      return `'${names.join("\\")}'`
+    })
+    if (resolved === segment) return segment
+    segment = resolved
+  }
+}
+
 function checkTesterSegment(segment, cwd) {
-  let tokens = tokenize(segment)
+  let tokens = tokenize(resolveJoinPath(segment))
   while (tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[0])) tokens = tokens.slice(1)
   if (!tokens.length) return
 
@@ -238,6 +253,7 @@ function checkTesterSegment(segment, cwd) {
   }
 
   for (const target of targets) {
+    if (PS_VARIABLE_DRIVE.test(target)) continue
     if (!NULL_TARGETS.has(target.toLowerCase()) && !isTestPath(target, cwd)) denyTester(target)
   }
 }

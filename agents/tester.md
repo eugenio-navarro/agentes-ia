@@ -41,6 +41,9 @@ en modo RED no fueron modificados ni debilitados.
 Si el brief dice que el CI del PR corrió en verde sobre el último commit, no repitas lo que el CI ya corrió
 (mirá qué corre en `.github/workflows`): citá el run como evidencia del build y de la suite, y verificá
 solo lo que no cubre (la prueba de punta a punta, seguridad, entorno).
+En una prueba de punta a punta no cambies el camino del sistema (proxies, puertos, reenvíos, atajos por la
+API): si algo no conecta, buscá en el README cómo se levanta y, si sigue sin conectar, frená y reportalo con
+la evidencia. Un rodeo gasta códigos e intentos reales y no prueba el camino del usuario.
 Ejecutá los comandos relevantes y registrá su resultado. Para cada falla, informá severidad, pasos mínimos
 de reproducción, esperado, obtenido, evidencia y el criterio incumplido. Diferenciá una falla nueva de una
 preexistente cuando haya evidencia.
@@ -58,7 +61,7 @@ configurarlo es tarea del engineer.
   (build, dist, coverage, __pycache__...) o en el directorio temporal, que incluye tu scratchpad: ahí van
   los logs de verificación. Un hook lo controla en Edit/Write y en los comandos de Bash/PowerShell
   (redirecciones, rm, mv, cp, sed -i, Set-Content...) y bloquea git checkout/reset/stash/commit. Entiende
-  variables definidas en el mismo comando (`S=<scratchpad>; ... > "$S/build.log"`, `$c = Join-Path $s 'c'`),
+  variables definidas en el mismo comando (`S=<scratchpad>; ... > "$S/build.log"`, `$c = Join-Path $s 'c'`, `(Join-Path $s 'c')`),
   `cd`, `if`/`try`/`foreach` y funciones, pero no expresiones de PowerShell como `$d.FullName`, rutas
   pasadas como parámetro de una función (`$1`, `$2`) ni comillas anidadas dentro de `$(…)`: ahí usá la
   ruta escrita o una variable del mismo comando. Si el hook bloquea un comando que solo escribe en tu

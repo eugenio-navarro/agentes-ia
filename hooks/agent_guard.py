@@ -206,10 +206,12 @@ PS_PATH_PARAMS = {"-path", "-literalpath", "-filepath", "-destination"}
 # PowerShell parameters whose next token is a value, not a path (`-ErrorAction SilentlyContinue`).
 PS_VALUE_PARAMS = {"-value", "-encoding", "-itemtype", "-newname", "-erroraction", "-ea",
                    "-warningaction", "-wa", "-include", "-exclude", "-filter"}
+# Environment and session variables (`Remove-Item Env:X`), not files. The registry (HKCU:) stays blocked.
+PS_VARIABLE_DRIVE = re.compile(r"^(?:env|variable):[\\/]?\w+$", re.IGNORECASE)
 REDIRECT_TOKEN = re.compile(r"^\d?>")  # `2>/dev/null` glued to its target: redirect_targets checks it
 
 
-def check_tester_segment(tokens, cwd):
+def check_tester_segment(tokens, cwd, powershell=False):
     tokens = [t for t in tokens if t not in ("{", "}", "(", ")")]  # `try { Remove-Item x }`
     while tokens and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tokens[0]):
         tokens = tokens[1:]
@@ -251,6 +253,8 @@ def check_tester_segment(tokens, cwd):
     else:
         return
     for t in targets:
+        if powershell and PS_VARIABLE_DRIVE.match(t):
+            continue
         if t.lower() not in NULL_TARGETS and not is_test_path(t, cwd):
             deny_tester(t)
 
@@ -390,6 +394,18 @@ def ps_value(value, variables):
     return expand(value.strip("'\""), variables)
 
 
+JOIN_PATH_INLINE = re.compile(r"\(\s*(Join-Path\s+[^()]+?)\s*\)", re.IGNORECASE)
+
+
+def resolve_join_path(segment, variables):
+    """Replaces `(Join-Path a b)` with the path it builds, innermost first, so the path itself is checked."""
+    while True:
+        resolved = JOIN_PATH_INLINE.sub(lambda m: f"'{ps_value(m.group(1), variables)}'", segment)
+        if resolved == segment:
+            return segment
+        segment = resolved
+
+
 def guard_tester(data):
     ti = data.get("tool_input", {})
     cwd = data.get("cwd", "")
@@ -407,6 +423,7 @@ def guard_tester(data):
                               command)
     variables = {name: tempfile.gettempdir() for name in TEMP_VARIABLES}
     for seg in split_segments(command, powershell):
+        seg = resolve_join_path(seg, variables) if powershell else seg
         seg = without_control(seg, powershell)
         seg = without_control(bind_loop(seg, powershell, variables, cwd), powershell)
         assignment = PS_ASSIGNMENT.match(seg) if powershell else None
@@ -425,7 +442,7 @@ def guard_tester(data):
         if len(tokens) > 1 and tokens[0].lower() in CD_COMMANDS:
             cwd = to_abs(tokens[-1], cwd)
             continue
-        check_tester_segment(tokens, cwd)
+        check_tester_segment(tokens, cwd, powershell)
 
 
 # --- architect: writes only into its own agent memory and the prompt log --
