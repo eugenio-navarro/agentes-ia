@@ -209,10 +209,20 @@ def todos_los_agentes(proyecto):
 
 def archivos_esperados(brief):
     """Rutas de la sección «Archivos esperados» del pedido; None si el pedido no la tiene."""
-    m = re.search(r"archivos esperados\s*:?(.*?)(?:\n\s*\n|\n#|\Z)", brief, re.IGNORECASE | re.DOTALL)
+    m = re.search(r"archivos esperados([^\n]*)", brief, re.IGNORECASE)
     if not m:
         return None
-    rutas = re.findall(r"[\w.\-*/\\]+", m.group(1).replace("`", " "))
+    texto = m.group(1)
+    if not re.search(r"\w\s*[/\\.]\s*\w", texto):  # sin rutas en el título: la lista va debajo
+        # Puede haber líneas en blanco tras el título o entre viñetas; termina en lo que no es viñeta.
+        for linea in brief[m.end():].split("\n"):
+            s = linea.strip()
+            if not s:
+                continue
+            if not re.match(r"([-*•]|\d+[.)])\s", s):
+                break
+            texto += "\n" + s
+    rutas = re.findall(r"[\w.\-*/\\]+", texto.replace("`", " "))
     return [r for r in rutas if ("/" in r or "\\" in r or "." in r) and len(r) > 2]
 
 

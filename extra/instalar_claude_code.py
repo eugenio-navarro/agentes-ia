@@ -58,6 +58,8 @@ TOOLS = {
     "shell": ["Bash", "PowerShell"], "web": ["WebFetch", "WebSearch"], "todo": ["TodoWrite"],
     "ask-user": ["AskUserQuestion"], "skills": ["Skill"], "browser": ["mcp__playwright__*"],
     "artifact": ["Artifact"],  # páginas de claude.ai: las usa /design (software-architect)
+    # abrir la sesión siguiente en el corte (solo la app de escritorio las tiene; en otro lado no existen)
+    "sesiones": ["mcp__ccd_session__start_session", "mcp__ccd_session_mgmt__list_sessions"],
     "codex": [],  # el Codex CLI por consola (software-tester-codex): alcanza con `shell`
     "drive": [f"mcp__{servidor}__{tool}" for servidores, tools in CONECTORES.values()
               for servidor in servidores for tool in tools],

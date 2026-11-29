@@ -83,6 +83,13 @@ class Analisis(unittest.TestCase):
     def test_sin_archivos_esperados_no_juzga_el_alcance(self):
         self.assertIsNone(m.archivos_esperados("ING T1: hacé algo"))
 
+    def test_la_lista_de_archivos_esperados_sigue_tras_lineas_en_blanco(self):
+        rutas = ["a/Foo.kt", "b/FormatosTest.kt"]
+        for brief in ("T\n\nArchivos esperados:\n\n- a/Foo.kt\n- b/FormatosTest.kt\n\nNotas: c/Z.kt",
+                      "Archivos esperados:\n- a/Foo.kt\n\n- b/FormatosTest.kt\n",
+                      "Archivos esperados: a/Foo.kt, b/FormatosTest.kt\n\nNotas c/Z.kt"):
+            self.assertEqual(m.archivos_esperados(brief), rutas)
+
     def test_costo_contra_la_mediana(self):
         historia = [{"id": str(i), "tipo": "software-tester", "tokens": 1000} for i in range(3)]
         caro = {"id": "x", "tipo": "software-tester", "tokens": 2500}

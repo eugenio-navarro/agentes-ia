@@ -27,6 +27,10 @@ El brief del architect indica en qué modo trabajás:
 - Si el brief no define la API (nombres, firmas, formato de entrada/salida), no la inventes: reportalo.
 - Ejecutalos y confirmá que fallan porque la funcionalidad no existe todavía (símbolo inexistente o
   aserción fallida), no por errores del propio test.
+- Si falla al compilar solo por la API nueva del brief (símbolo, parámetro o firma que no existe), es RED
+  suficiente: no armes stubs, worktrees ni copias del repo para ver fallar las aserciones.
+- En Kotlin (JVM), los nombres de test entre backticks no llevan `: . ; [ ] / < >`: el compilador los
+  rechaza recién cuando lo demás resuelve y traba el GREEN. Revisalo con Grep antes de reportar el RED.
 - Devolvé: archivos de test, qué criterio cubre cada test, comando para correrlos y la salida en rojo.
 
 ## Modo VERIFICACIÓN (después de la implementación)

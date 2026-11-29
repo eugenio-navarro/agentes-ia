@@ -53,6 +53,11 @@ class TraduccionTest(unittest.TestCase):
         self.assertIn("ToolSearch", fm)
         self.assertNotIn("Edit,", fm)
 
+    def test_el_architect_puede_abrir_la_sesion_siguiente(self):
+        fm = frontmatter(self.agentes["software-architect"][1])
+        self.assertIn("mcp__ccd_session__start_session", fm)
+        self.assertIn("mcp__ccd_session_mgmt__list_sessions", fm)
+
     def test_el_documenter_lee_el_repo_y_escribe_solo_en_drive(self):
         linea = re.search(r"^tools: (.*)$", frontmatter(self.agentes["software-documenter"][1]), re.M)
         assert linea is not None

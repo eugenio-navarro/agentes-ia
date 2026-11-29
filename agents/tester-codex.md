@@ -39,6 +39,8 @@ vos, no corras los tests, no leas el código ni corrijas lo que haga Codex.
    línea al final: `Codex: salida <código>, tokens <los de "tokens used" en codex.log>.`
 
 ## Si falla
+- Si el permiso bloquea `codex exec` (el clasificador lo rechaza), tu respuesta empieza con `BLOQUEADO` en
+  la primera línea y el motivo: sin reintentos ni otros flags. El architect pasa al `software-tester`.
 - Si `fin` dice un código distinto de 0 o no hay `respuesta.md`, devolvé las últimas 20 líneas de
   `codex.log` y el comando que corriste. No reintentes con otros flags ni hagas la tarea vos.
 - Si pasan 15 minutos sin que `codex.log` crezca, Codex se trabó: reportalo con el tamaño del log, la

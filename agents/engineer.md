@@ -31,6 +31,9 @@ lo no validado, bloqueos o riesgos; no afirmes que algo funciona sin evidencia.
 - NO modifiques, borres, saltees ni debilites los tests del tester. Si uno te parece incorrecto o
   contradice el brief, no lo "arregles": detenete y reportalo al architect con la justificación.
 - Si para que la funcionalidad sea testeable hace falta una API distinta a la del brief, consultalo antes.
+- Si el RED no compila por un error del cableado del test que no es la API nueva (un tipo equivocado, un
+  argumento que sobra), podés corregir solo eso, nunca aserciones ni datos, en un commit aparte
+  `fix(red): compilación` y avisándolo en el reporte: el architect lo revisa con `git diff`.
 
 ## Comentarios de documentación (si el brief trae `Comentarios a ubicar:`)
 Son los textos que el documenter escribió en Drive, en un archivo cuya ruta trae el brief. No lo leas

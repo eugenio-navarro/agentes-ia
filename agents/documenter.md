@@ -38,7 +38,8 @@ Cada llamada a Drive cuesta, y `read_doc` devuelve un JSON enorme (unos 10k toke
 - No repitas una llamada que ya hiciste: cada archivo del repo se lee una vez, y los IDs de las carpetas
   que encontraste se reusan.
 - Presupuesto por documento que ya existe: una lectura y un `update_doc` con todo el cambio, negritas
-  incluidas. Sin relecturas para verificar: si el `update_doc` no dio error, quedó.
+  incluidas. Sin relecturas para verificar: si el `update_doc` no dio error, quedó. Los documentos de
+  tests son largos (~49 mil caracteres): si un índice queda fuera de rango, releé solo esa sección.
 - Los links de los documentos salen del Panorama: si ya lo tiene, no lo busques con `search_files`.
   Buscá solo los que falten.
 - Si la tarea necesita más de ~15 llamadas a Drive, decilo en el reporte con el motivo.
