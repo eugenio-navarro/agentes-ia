@@ -85,8 +85,9 @@ class TraduccionTest(unittest.TestCase):
         fm = frontmatter(self.agentes["software-engineer"][1])
         self.assertIn("/home/x/.claude/hooks/format_on_edit.py", fm)
 
-    def test_initial_prompt_y_mcp(self):
-        self.assertIn("initialPrompt: \"", frontmatter(self.agentes["software-architect"][1]))
+    def test_sin_frase_de_arranque_y_mcp(self):
+        # El architect no arranca con un mensaje automático: espera el pedido del usuario.
+        self.assertNotIn("initialPrompt", frontmatter(self.agentes["software-architect"][1]))
         fm = frontmatter(self.agentes["software-tester"][1])
         self.assertIn("mcpServers:", fm)
         self.assertIn('args: ["-y", "@playwright/mcp@latest"]', fm)

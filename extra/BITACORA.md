@@ -51,6 +51,7 @@ La más reciente arriba. Cada falla se analiza **por su causa desde la primera v
 
 | Fecha | Agente | Qué pasó | Causa | Cambio | Estado |
 |---|---|---|---|---|---|
+| 2026-12-05 | architect | El usuario no quiere que cada sesión del architect arranque sola con el mensaje de resumen del proyecto | Era el `initial-prompt` del architect | Se quita el campo del prompt (los instaladores siguen soportándolo) | pendiente de confirmar en una sesión nueva |
 | 2026-11-29 | documenter | El usuario cambió de cuenta de claude.ai y va a usar dos a la vez; en la actual el documenter no tendría Drive ni Docs en la app de escritorio | Los ids de los conectores de esta cuenta no estaban en `CONECTORES` | Se suman los de Drive (`35d5968b-…`) y Docs (`0bf66d52-…`); los anteriores quedan, y cada sesión usa los de su cuenta | pendiente de un `DOC` real en cada cuenta |
 | 2026-11-29 | tester-codex | P56: el puente devolvió el reporte del RED en la verificación de T6 | Es el mismo caso que P55: pasó a las 08:25 y el arreglo se subió a las 08:31 | Sin cambios | ver P55 |
 | 2026-11-29 | tester | P57: el hook bloqueó `Set-Content -Path (Join-Path $S 'x')` (TEST T7) y `Remove-Item Env:X` (TEST T12) (Navarro Motos) | Tomaba `(Join-Path` y `Env:X` como archivos | El hook resuelve `(Join-Path a b)` y revisa la ruta que arma (ignorarla dejaría borrar producción), y deja pasar `Env:` y `Variable:`; el registro (`HKCU:`) y los demás siguen bloqueados. En OpenCode, lo mismo sin variables | pendiente de confirmar que no se repite |

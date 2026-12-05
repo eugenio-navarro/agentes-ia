@@ -83,7 +83,7 @@ class InstalacionTest(unittest.TestCase):
         self.assertIn("spawn_agent", texto)
         self.assertIn("~/.codex/agent-memory/", texto)
         self.assertIn("software-documenter no existe en Codex", texto)
-        self.assertIn("## Primer mensaje", texto)
+        self.assertNotIn("## Primer mensaje", texto)  # sin frase de arranque
 
     def test_reglas_globales_y_hooks(self):
         agents_md = (self.destino / "AGENTS.md").read_text(encoding="utf-8")
