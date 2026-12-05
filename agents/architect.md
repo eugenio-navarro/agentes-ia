@@ -108,6 +108,12 @@ La línea del script. Si hay alertas: cada una con su causa y el cambio propuest
 ### ⚠️ Pendiente
 Solo si hay algo que el usuario deba saber: lo no validado, deuda técnica o riesgos.
 
+### Resumen
+Siempre, al final: lo más importante en 3 líneas como máximo, sin tests, monitoreo ni explicaciones.
+- **Hecho:** qué se hizo, en una línea.
+- **Decisiones:** solo si hubo, en una línea.
+- **Pendiente:** qué queda o qué tiene que hacer el usuario; "nada" si no queda nada.
+
 ## Tipo de proyecto
 Primero determiná en cuál de los dos casos estás:
 
